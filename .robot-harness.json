@@ -1,0 +1,44 @@
+{
+  "toolVersion": "0.2.0",
+  "files": {
+    "AGENTS.md": {
+      "installedHash": "c6aab91790318ce94bd130c3c40202a00607126d81a3c1bf5487551395fd2b29",
+      "toolVersion": "0.2.0"
+    },
+    "docs/PLAN_MODE.md": {
+      "installedHash": "72a69c74f9fe2b7f7b731e0b8642b1825ece2c7f725631a16152abe4896b6195",
+      "toolVersion": "0.2.0"
+    },
+    "docs/TESTING.md": {
+      "installedHash": "03c24b37b064ff25e7918cc71a1bb7ad76b68ad6503e55d40bdfc02ad759f65c",
+      "toolVersion": "0.2.0"
+    },
+    "docs/SECURITY_CHECKLIST.md": {
+      "installedHash": "d39497b51c44215dcea05d0edc2cc784dcfaf3724c2f546e9aee437959fb1b5a",
+      "toolVersion": "0.2.0"
+    },
+    "docs/REVIEW.md": {
+      "installedHash": "bdf9d73581c7c4ec6afeaf33767b870462927d2194b5e5a90b60e34f6d65c5e1",
+      "toolVersion": "0.2.0"
+    },
+    "docs/GIT_WORKFLOW.md": {
+      "installedHash": "f9a3775aeeca3cd2aba7f2b5b9f5f9a55ac96c87d72d1d73287238794d38f190",
+      "toolVersion": "0.2.0"
+    },
+    "docs/DECISIONS.md": {
+      "installedHash": "b8bcdd428245d50a466bf6b5757d586ce375137fd20aae7478c1e51067ab25d2",
+      "toolVersion": "0.2.0"
+    },
+    "docs/OBSERVABILITY.md": {
+      "installedHash": "c2e075d4d3e7f2549c2fb55b7ae23ba2ea3e5ba43612697ff934682e652031f3",
+      "toolVersion": "0.2.0"
+    }
+  },
+  "profile": "generic",
+  "answers": {
+    "projectName": "robot-harness",
+    "stack": "Node.js (ESM)",
+    "packageManager": "npm",
+    "database": "none"
+  }
+}
