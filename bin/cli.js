@@ -8,11 +8,11 @@ import { runGuard } from "../src/guard.js";
 const program = new Command();
 
 program
-  .name("agentic-harness")
+  .name("robot-harness")
   .description(
     "Install an agentic-engineering harness (AGENTS.md, plan workflow, test gates, security checklist, decisions log) into a project."
   )
-  .version("0.1.0");
+  .version("0.2.0");
 
 program
   .command("init")

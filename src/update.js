@@ -18,8 +18,8 @@ export function update(opts = {}) {
 
   if (!manifest.answers) {
     console.log(
-      "No record of a previous `init` found (missing .agentic-harness.json).\n" +
-        "Run `agentic-harness init` first."
+      "No record of a previous `init` found (missing .robot-harness.json).\n" +
+        "Run `robot-harness init` first."
     );
     return;
   }

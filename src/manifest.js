@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
-const MANIFEST_NAME = ".agentic-harness.json";
+const MANIFEST_NAME = ".robot-harness.json";
 const TOOL_VERSION = "0.2.0";
 
 export function manifestPath(cwd) {

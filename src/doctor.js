@@ -34,7 +34,7 @@ function checkHook(cwd) {
   if (fs.existsSync(hookPath)) {
     console.log("OK       .git/hooks/pre-commit installed");
   } else {
-    console.log("MISSING  .git/hooks/pre-commit  (run: agentic-harness init, or install manually)");
+    console.log("MISSING  .git/hooks/pre-commit  (run: robot-harness init, or install manually)");
   }
 }
 
@@ -43,7 +43,7 @@ function checkStagedSecrets() {
   if (findings.length === 0) {
     console.log("OK       no secret-like patterns in currently staged files");
   } else {
-    console.log(`WARN     ${findings.length} possible secret(s) in staged files — run: agentic-harness guard`);
+    console.log(`WARN     ${findings.length} possible secret(s) in staged files — run: robot-harness guard`);
   }
 }
 
@@ -76,7 +76,7 @@ export function doctor() {
 
   console.log("");
   if (missing > 0) {
-    console.log(`${missing} file(s) missing. Run: agentic-harness init`);
+    console.log(`${missing} file(s) missing. Run: robot-harness init`);
   } else if (placeholders > 0) {
     console.log(`All files present, ${placeholders} placeholder(s) still need filling in.`);
   } else {

@@ -1,4 +1,4 @@
-# agentic-harness
+# robot-harness
 
 A small CLI that installs an **agentic/harness engineering setup** into any
 project: the scaffolding that keeps AI coding agents (Claude Code, Cursor,
@@ -27,7 +27,7 @@ avoid the recurring failure modes:
 ## Install & use
 
 ```bash
-npx agentic-harness init
+npx robot-harness init
 ```
 
 This prompts for your project name, stack, and a profile (`generic` or
@@ -44,14 +44,14 @@ offers to:
 Non-interactive:
 
 ```bash
-npx agentic-harness init --yes --profile erp-saas
+npx robot-harness init --yes --profile erp-saas
 ```
 
 Check what's installed, what's still a placeholder, and whether the
 pre-commit guard and `.gitignore` look right:
 
 ```bash
-npx agentic-harness doctor
+npx robot-harness doctor
 ```
 
 Pull in template improvements later without clobbering files you've
@@ -59,13 +59,13 @@ already edited (edited files are skipped and reported, untouched ones are
 updated):
 
 ```bash
-npx agentic-harness update          # or --dry-run to preview
+npx robot-harness update          # or --dry-run to preview
 ```
 
 Run the secret scan manually (this is what the pre-commit hook calls):
 
 ```bash
-npx agentic-harness guard
+npx robot-harness guard
 ```
 
 ## After installing

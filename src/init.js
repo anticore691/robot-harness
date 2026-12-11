@@ -146,8 +146,8 @@ export async function init(opts) {
   console.log(
     "\nNext: open AGENTS.md and docs/*.md and fill in the `___` placeholders " +
       "for your actual stack, commands, and critical areas.\n" +
-      "Run `agentic-harness doctor` any time to check status, and " +
-      "`agentic-harness update` later to pull in new template improvements."
+      "Run `robot-harness doctor` any time to check status, and " +
+      "`robot-harness update` later to pull in new template improvements."
   );
 }
 
