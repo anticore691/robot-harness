@@ -1,8 +1,17 @@
 # Changelog
 
+## 0.3.1
+
+- Fix: `check-tenancy.example.js` is renamed to `check-tenancy.example.cjs`
+  and converted to CommonJS. As a plain `import`-using `.js` file it would
+  fail with a `SyntaxError` on Node 18, and would also fail at runtime in
+  any target project that isn't `"type": "module"` — which most Node
+  projects aren't. `.cjs` always runs as CommonJS regardless of the
+  consuming project's module type or Node version.
+
 ## 0.3.0
 
-- `init --profile erp-saas` now also writes `scripts/check-tenancy.example.js`
+- `init --profile erp-saas` now also writes `scripts/check-tenancy.example.cjs`
   — an example static check (naive text-pattern scan) that flags queries
   against named tenant-scoped tables with no tenant column nearby. It's a
   worked example to adapt to a real schema, not a ready-made guarantee.

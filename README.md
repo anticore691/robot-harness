@@ -71,7 +71,7 @@ Run the secret scan manually (this is what the pre-commit hook calls):
 npx robot-harness guard
 ```
 
-With `--profile erp-saas`, `init` also drops `scripts/check-tenancy.example.js`
+With `--profile erp-saas`, `init` also drops `scripts/check-tenancy.example.cjs`
 — a naive static check that scans for queries against tables you name that
 don't look like they filter by a tenant column nearby. It's an example to
 adapt (fill in `TENANT_TABLES`), not a ready-made guarantee; see

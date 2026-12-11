@@ -158,13 +158,13 @@ export async function init(opts) {
 function writeTenancyExample(cwd, force) {
   const scriptsDir = path.join(cwd, "scripts");
   fs.mkdirSync(scriptsDir, { recursive: true });
-  const dest = path.join(scriptsDir, "check-tenancy.example.js");
+  const dest = path.join(scriptsDir, "check-tenancy.example.cjs");
   if (fs.existsSync(dest) && !force) {
-    console.log("Skipped (exists): scripts/check-tenancy.example.js");
+    console.log("Skipped (exists): scripts/check-tenancy.example.cjs");
     return;
   }
-  fs.copyFileSync(path.join(TEMPLATES_DIR, "examples", "check-tenancy.example.js"), dest);
-  console.log("  scripts/check-tenancy.example.js (edit TENANT_TABLES before use — see docs/SECURITY_CHECKLIST.md)");
+  fs.copyFileSync(path.join(TEMPLATES_DIR, "examples", "check-tenancy.example.cjs"), dest);
+  console.log("  scripts/check-tenancy.example.cjs (edit TENANT_TABLES before use — see docs/SECURITY_CHECKLIST.md)");
 }
 
 function writeClaudePointer(cwd, force) {

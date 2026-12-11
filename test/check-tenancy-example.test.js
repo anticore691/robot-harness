@@ -11,27 +11,31 @@ const scriptPath = path.join(
   "..",
   "templates",
   "examples",
-  "check-tenancy.example.js"
+  "check-tenancy.example.cjs"
 );
 
-function setupProject(queryLine) {
+function setupProject(queryLine, { esm = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "harness-tenancy-test-"));
+  if (esm) {
+    // The .cjs extension should force CommonJS regardless of this.
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ type: "module" }), "utf8");
+  }
   fs.mkdirSync(path.join(dir, "src"));
   fs.writeFileSync(path.join(dir, "src", "queries.js"), queryLine + "\n", "utf8");
 
   const original = fs.readFileSync(scriptPath, "utf8");
   const script = original.replace(/const TENANT_TABLES = \[[\s\S]*?\];/, 'const TENANT_TABLES = ["invoices"];');
   if (script === original) {
-    throw new Error("TENANT_TABLES substitution did not match — check-tenancy.example.js template may have changed shape");
+    throw new Error("TENANT_TABLES substitution did not match — check-tenancy.example.cjs template may have changed shape");
   }
   fs.mkdirSync(path.join(dir, "scripts"));
-  fs.writeFileSync(path.join(dir, "scripts", "check-tenancy.example.js"), script, "utf8");
+  fs.writeFileSync(path.join(dir, "scripts", "check-tenancy.example.cjs"), script, "utf8");
   return dir;
 }
 
 function run(dir) {
   try {
-    const out = execFileSync("node", ["scripts/check-tenancy.example.js", "--dir", "src"], {
+    const out = execFileSync("node", ["scripts/check-tenancy.example.cjs", "--dir", "src"], {
       cwd: dir,
       encoding: "utf8",
     });
@@ -53,4 +57,11 @@ test("does not flag a query that includes the tenant column", () => {
   const { code, out } = run(dir);
   assert.equal(code, 0);
   assert.match(out, /No obvious missing/);
+});
+
+test("runs as CommonJS even when the project is type: module", () => {
+  const dir = setupProject('db.query("select * from invoices where id = 1");', { esm: true });
+  const { code, out } = run(dir);
+  assert.equal(code, 1);
+  assert.match(out, /invoices/);
 });

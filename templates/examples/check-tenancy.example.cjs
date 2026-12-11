@@ -10,11 +10,14 @@
  * Fill in TENANT_TABLES and TENANT_COLUMN below, then wire this into CI
  * or the pre-commit guard if it proves useful for your codebase.
  *
- * Usage: node scripts/check-tenancy.example.js [--dir src]
+ * Usage: node scripts/check-tenancy.example.cjs [--dir src]
+ *
+ * This file is .cjs (CommonJS) on purpose so it runs correctly whether or
+ * not the project it's copied into has "type": "module" in package.json.
  */
 
-import fs from "node:fs";
-import path from "node:path";
+const fs = require("node:fs");
+const path = require("node:path");
 
 // --- Configure for your project -------------------------------------------
 const TENANT_TABLES = [
@@ -63,7 +66,7 @@ function main() {
   if (TENANT_TABLES.length === 0) {
     console.log(
       "No TENANT_TABLES configured in this script yet — edit the top of " +
-        "scripts/check-tenancy.example.js with your actual tenant-scoped " +
+        "scripts/check-tenancy.example.cjs with your actual tenant-scoped " +
         "table names before this does anything useful."
     );
     return;
