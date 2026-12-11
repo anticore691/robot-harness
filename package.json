@@ -1,6 +1,6 @@
 {
   "name": "robot-harness",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "CLI to install an agentic/harness engineering setup (AGENTS.md, plan-mode workflow, test gates, security checklist, decisions log) into any project, for working safely with AI coding agents (Claude Code, Cursor, etc).",
   "type": "module",
   "bin": {

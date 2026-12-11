@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Fix: `templates/hooks/pre-commit` still called the old `agentic-harness`
+  package name, so the installed pre-commit hook failed for everyone on
+  0.2.0. It now correctly calls `robot-harness`.
+
 ## 0.2.0
 
 - Add `guard`: scans staged git files for likely secrets (AWS/GitHub/Slack/
