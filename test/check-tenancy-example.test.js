@@ -19,9 +19,11 @@ function setupProject(queryLine) {
   fs.mkdirSync(path.join(dir, "src"));
   fs.writeFileSync(path.join(dir, "src", "queries.js"), queryLine + "\n", "utf8");
 
-  const script = fs
-    .readFileSync(scriptPath, "utf8")
-    .replace('const TENANT_TABLES = [\n  // "invoices", "stock_movements", "subscriptions", ...\n];', 'const TENANT_TABLES = ["invoices"];');
+  const original = fs.readFileSync(scriptPath, "utf8");
+  const script = original.replace(/const TENANT_TABLES = \[[\s\S]*?\];/, 'const TENANT_TABLES = ["invoices"];');
+  if (script === original) {
+    throw new Error("TENANT_TABLES substitution did not match — check-tenancy.example.js template may have changed shape");
+  }
   fs.mkdirSync(path.join(dir, "scripts"));
   fs.writeFileSync(path.join(dir, "scripts", "check-tenancy.example.js"), script, "utf8");
   return dir;
