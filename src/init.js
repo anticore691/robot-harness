@@ -135,6 +135,10 @@ export async function init(opts) {
   console.log("  AGENTS.md");
   for (const name of DOCS_FILES) console.log(`  docs/${name}`);
 
+  if (answers.profile === "erp-saas") {
+    writeTenancyExample(cwd, opts.force);
+  }
+
   if (answers.claudePointer) {
     writeClaudePointer(cwd, opts.force);
   }
@@ -149,6 +153,18 @@ export async function init(opts) {
       "Run `robot-harness doctor` any time to check status, and " +
       "`robot-harness update` later to pull in new template improvements."
   );
+}
+
+function writeTenancyExample(cwd, force) {
+  const scriptsDir = path.join(cwd, "scripts");
+  fs.mkdirSync(scriptsDir, { recursive: true });
+  const dest = path.join(scriptsDir, "check-tenancy.example.js");
+  if (fs.existsSync(dest) && !force) {
+    console.log("Skipped (exists): scripts/check-tenancy.example.js");
+    return;
+  }
+  fs.copyFileSync(path.join(TEMPLATES_DIR, "examples", "check-tenancy.example.js"), dest);
+  console.log("  scripts/check-tenancy.example.js (edit TENANT_TABLES before use — see docs/SECURITY_CHECKLIST.md)");
 }
 
 function writeClaudePointer(cwd, force) {

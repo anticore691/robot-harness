@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- `init --profile erp-saas` now also writes `scripts/check-tenancy.example.js`
+  — an example static check (naive text-pattern scan) that flags queries
+  against named tenant-scoped tables with no tenant column nearby. It's a
+  worked example to adapt to a real schema, not a ready-made guarantee.
+  Referenced from `docs/SECURITY_CHECKLIST.md`.
+
 ## 0.2.1
 
 - Fix: `templates/hooks/pre-commit` still called the old `agentic-harness`

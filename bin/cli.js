@@ -12,7 +12,7 @@ program
   .description(
     "Install an agentic-engineering harness (AGENTS.md, plan workflow, test gates, security checklist, decisions log) into a project."
   )
-  .version("0.2.1");
+  .version("0.3.0");
 
 program
   .command("init")
