@@ -1,1 +1,69 @@
 # agentic-harness
+
+A small CLI that installs an **agentic/harness engineering setup** into any
+project: the scaffolding that keeps AI coding agents (Claude Code, Cursor,
+or similar) from quietly breaking things, leaking secrets, or forgetting why
+a decision was made.
+
+It is not an agent itself — it's the harness around one: a set of docs,
+checklists and workflow rules an agent is expected to read and follow.
+
+## Why
+
+Agents move fast and don't know your project's rules unless you write them
+down, don't test their own blast radius unless you force it, and tend to
+rate their own code too generously. This installs the minimum structure to
+avoid the recurring failure modes:
+
+1. No shared project context → `AGENTS.md`
+2. No plan before code → `docs/PLAN_MODE.md`
+3. No test gate → `docs/TESTING.md`
+4. Security holes (secrets, missing tenant filters) → `docs/SECURITY_CHECKLIST.md`
+5. Agent reviewing its own work → `docs/REVIEW.md`
+6. Messy, unrollback-able git history → `docs/GIT_WORKFLOW.md`
+7. No record of *why* → `docs/DECISIONS.md`
+8. No way to debug production issues → `docs/OBSERVABILITY.md`
+
+## Install & use
+
+```bash
+npx agentic-harness init
+```
+
+This prompts for your project name, stack, and a profile (`generic` or
+`erp-saas` for multi-tenant examples like stock/billing/tenant isolation),
+then writes `AGENTS.md` and the `docs/*.md` files above into the current
+directory. Existing files are skipped unless you pass `--force`.
+
+Non-interactive:
+
+```bash
+npx agentic-harness init --yes --profile erp-saas
+```
+
+Check what's installed and what's still a placeholder:
+
+```bash
+npx agentic-harness doctor
+```
+
+## After installing
+
+1. Open `AGENTS.md` and fill in the stack, commands, and project structure.
+2. Fill in the `docs/*.md` placeholders (critical business areas, example
+   integrations, observability setup).
+3. Point your agent at `AGENTS.md` — Claude Code reads it automatically if
+   named `CLAUDE.md`; for Claude Code specifically you can copy or symlink
+   `AGENTS.md` to `CLAUDE.md`. Other tools (Cursor, etc.) read `AGENTS.md`
+   directly or via their own config pointing at it.
+
+## Local development
+
+```bash
+npm install
+node bin/cli.js init
+```
+
+## License
+
+MIT

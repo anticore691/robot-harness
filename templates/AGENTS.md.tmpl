@@ -1,0 +1,61 @@
+# AGENTS.md — {{PROJECT_NAME}}
+
+This file tells AI coding agents (Claude Code, Cursor, etc.) the rules of this
+project. Read it fully before making changes. Keep it short and current —
+an agent that doesn't know your rules will guess, and guesses are expensive.
+
+## Stack
+
+- Language / framework: {{STACK}}
+- Package manager: {{PACKAGE_MANAGER}}
+- Database: {{DATABASE}}
+
+## Project structure
+
+<!-- Describe the top-level folders and what lives where. Example:
+- `src/modules/*` — one folder per business domain (inventory, billing, ...)
+- `src/shared/` — cross-domain utilities, no business logic
+- `migrations/` — DB schema changes, one file per change, never edited after merge
+-->
+
+## Commands
+
+- Install deps: `___`
+- Run dev server: `___`
+- Run tests: `___`
+- Run lint / typecheck: `___`
+- Build: `___`
+
+## Conventions
+
+- Naming: `___`
+- Commit style: small commits, one logical change each. See `docs/GIT_WORKFLOW.md`.
+- Branching: one branch per feature/fix, never commit directly to `main`.
+
+## Hard rules (do not break these)
+
+- Never change a DB schema without a migration file.
+- Never commit secrets, API keys, or `.env` files.
+- Never remove or weaken a test to make it pass.
+- Before touching business-critical logic (pricing, stock, invoicing, billing,
+  auth), re-read `docs/SECURITY_CHECKLIST.md` and the relevant tests first.
+{{EXTRA_HARD_RULES}}
+
+## Workflow expected from the agent
+
+1. **Plan before code** for any non-trivial change. Write the plan, wait for
+   review, then implement. See `docs/PLAN_MODE.md`.
+2. **Tests are the fence.** Business-critical logic must have tests before
+   the change is considered done. See `docs/TESTING.md`.
+3. **Security pass** on anything touching auth, tenancy, input validation,
+   or secrets. See `docs/SECURITY_CHECKLIST.md`.
+4. **Record non-obvious decisions** in `docs/DECISIONS.md` — not what you
+   did, but *why*, especially when you chose the less obvious option.
+5. **Small, reviewable commits**, one feature/fix per branch. See
+   `docs/GIT_WORKFLOW.md`.
+6. **A second pass reviews the first.** Don't let the same session that
+   wrote the code be the only one that reviews it. See `docs/REVIEW.md`.
+
+## Observability
+
+See `docs/OBSERVABILITY.md` for logging and error-tracking requirements.
