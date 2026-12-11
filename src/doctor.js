@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { scanStaged } from "./guard.js";
 
 const EXPECTED = [
   "AGENTS.md",
@@ -11,6 +12,40 @@ const EXPECTED = [
   "docs/DECISIONS.md",
   "docs/OBSERVABILITY.md",
 ];
+
+function checkGitignore(cwd) {
+  const p = path.join(cwd, ".gitignore");
+  if (!fs.existsSync(p)) {
+    console.log("WARN     .gitignore missing");
+    return;
+  }
+  const content = fs.readFileSync(p, "utf8");
+  const wantPatterns = [".env", "node_modules"];
+  for (const pattern of wantPatterns) {
+    if (!content.includes(pattern)) {
+      console.log(`WARN     .gitignore does not mention "${pattern}"`);
+    }
+  }
+}
+
+function checkHook(cwd) {
+  const hookPath = path.join(cwd, ".git", "hooks", "pre-commit");
+  if (!fs.existsSync(path.join(cwd, ".git"))) return;
+  if (fs.existsSync(hookPath)) {
+    console.log("OK       .git/hooks/pre-commit installed");
+  } else {
+    console.log("MISSING  .git/hooks/pre-commit  (run: agentic-harness init, or install manually)");
+  }
+}
+
+function checkStagedSecrets() {
+  const findings = scanStaged();
+  if (findings.length === 0) {
+    console.log("OK       no secret-like patterns in currently staged files");
+  } else {
+    console.log(`WARN     ${findings.length} possible secret(s) in staged files — run: agentic-harness guard`);
+  }
+}
 
 export function doctor() {
   const cwd = process.cwd();
@@ -33,6 +68,11 @@ export function doctor() {
       console.log(`OK       ${rel}`);
     }
   }
+
+  console.log("");
+  checkGitignore(cwd);
+  checkHook(cwd);
+  checkStagedSecrets();
 
   console.log("");
   if (missing > 0) {

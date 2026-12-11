@@ -2,11 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import prompts from "prompts";
+import { loadManifest, saveManifest, recordFile } from "./manifest.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = path.join(__dirname, "..", "templates");
 
-const DOCS_FILES = [
+export const DOCS_FILES = [
   "PLAN_MODE.md",
   "TESTING.md",
   "SECURITY_CHECKLIST.md",
@@ -16,7 +17,7 @@ const DOCS_FILES = [
   "OBSERVABILITY.md",
 ];
 
-const PROFILES = {
+export const PROFILES = {
   generic: {
     exampleDomain: "e.g. a SaaS product with multiple customer accounts",
     exampleIntegration: "e.g. a payment provider or external API",
@@ -33,7 +34,7 @@ const PROFILES = {
   },
 };
 
-function render(template, vars) {
+export function render(template, vars) {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? "");
 }
 
@@ -49,34 +50,16 @@ async function askDefaults(opts) {
       packageManager: "___",
       database: "___",
       profile: opts.profile,
+      claudePointer: true,
+      installHook: true,
     };
   }
 
   const answers = await prompts([
-    {
-      type: "text",
-      name: "projectName",
-      message: "Project name",
-      initial: path.basename(process.cwd()),
-    },
-    {
-      type: "text",
-      name: "stack",
-      message: "Stack (language/framework)",
-      initial: "___",
-    },
-    {
-      type: "text",
-      name: "packageManager",
-      message: "Package manager",
-      initial: "___",
-    },
-    {
-      type: "text",
-      name: "database",
-      message: "Database",
-      initial: "___",
-    },
+    { type: "text", name: "projectName", message: "Project name", initial: path.basename(process.cwd()) },
+    { type: "text", name: "stack", message: "Stack (language/framework)", initial: "___" },
+    { type: "text", name: "packageManager", message: "Package manager", initial: "___" },
+    { type: "text", name: "database", message: "Database", initial: "___" },
     {
       type: "select",
       name: "profile",
@@ -87,20 +70,26 @@ async function askDefaults(opts) {
       ],
       initial: opts.profile === "erp-saas" ? 1 : 0,
     },
+    {
+      type: "confirm",
+      name: "claudePointer",
+      message: "Create CLAUDE.md pointing to AGENTS.md (for Claude Code)?",
+      initial: true,
+    },
+    {
+      type: fs.existsSync(path.join(process.cwd(), ".git")) ? "confirm" : null,
+      name: "installHook",
+      message: "Install a git pre-commit hook that blocks obvious secrets?",
+      initial: true,
+    },
   ]);
 
   return answers;
 }
 
-export async function init(opts) {
-  const answers = await askDefaults(opts);
-  if (!answers.projectName) {
-    console.log("Cancelled.");
-    return;
-  }
-
+export function buildVars(answers) {
   const profile = PROFILES[answers.profile] ?? PROFILES.generic;
-  const vars = {
+  return {
     PROJECT_NAME: answers.projectName,
     STACK: answers.stack,
     PACKAGE_MANAGER: answers.packageManager,
@@ -111,32 +100,100 @@ export async function init(opts) {
     EXTRA_CRITICAL_AREAS: profile.extraCriticalAreas,
     EXTRA_HARD_RULES: profile.extraHardRules,
   };
+}
 
+export async function init(opts) {
+  const answers = await askDefaults(opts);
+  if (!answers.projectName) {
+    console.log("Cancelled.");
+    return;
+  }
+
+  const vars = buildVars(answers);
   const cwd = process.cwd();
   const docsDir = path.join(cwd, "docs");
   fs.mkdirSync(docsDir, { recursive: true });
 
-  writeFromTemplate("AGENTS.md.tmpl", path.join(cwd, "AGENTS.md"), vars, opts.force);
+  const manifest = loadManifest(cwd);
+  manifest.profile = answers.profile;
+  manifest.answers = {
+    projectName: answers.projectName,
+    stack: answers.stack,
+    packageManager: answers.packageManager,
+    database: answers.database,
+  };
+
+  writeFromTemplate("AGENTS.md.tmpl", "AGENTS.md", path.join(cwd, "AGENTS.md"), vars, opts.force, manifest);
 
   for (const name of DOCS_FILES) {
-    writeFromTemplate(`${name}.tmpl`, path.join(docsDir, name), vars, opts.force);
+    writeFromTemplate(`${name}.tmpl`, `docs/${name}`, path.join(docsDir, name), vars, opts.force, manifest);
   }
+
+  saveManifest(cwd, manifest);
 
   console.log("\nDone. Files written:");
   console.log("  AGENTS.md");
   for (const name of DOCS_FILES) console.log(`  docs/${name}`);
+
+  if (answers.claudePointer) {
+    writeClaudePointer(cwd, opts.force);
+  }
+
+  if (answers.installHook) {
+    installHook(cwd);
+  }
+
   console.log(
     "\nNext: open AGENTS.md and docs/*.md and fill in the `___` placeholders " +
-      "for your actual stack, commands, and critical areas."
+      "for your actual stack, commands, and critical areas.\n" +
+      "Run `agentic-harness doctor` any time to check status, and " +
+      "`agentic-harness update` later to pull in new template improvements."
   );
 }
 
-function writeFromTemplate(templateName, destPath, vars, force) {
+function writeClaudePointer(cwd, force) {
+  const dest = path.join(cwd, "CLAUDE.md");
+  if (fs.existsSync(dest) && !force) {
+    console.log("Skipped (exists): CLAUDE.md");
+    return;
+  }
+  fs.writeFileSync(
+    dest,
+    "This project's agent rules live in [AGENTS.md](./AGENTS.md). Read it before making changes.\n",
+    "utf8"
+  );
+  console.log("  CLAUDE.md (pointer to AGENTS.md)");
+}
+
+function installHook(cwd) {
+  const gitDir = path.join(cwd, ".git");
+  if (!fs.existsSync(gitDir)) {
+    console.log("Skipped git hook: not a git repository.");
+    return;
+  }
+  const hooksDir = path.join(gitDir, "hooks");
+  fs.mkdirSync(hooksDir, { recursive: true });
+  const dest = path.join(hooksDir, "pre-commit");
+  const src = path.join(TEMPLATES_DIR, "hooks", "pre-commit");
+  fs.copyFileSync(src, dest);
+  try {
+    fs.chmodSync(dest, 0o755);
+  } catch {
+    // chmod can fail on some filesystems (e.g. certain Windows setups); not fatal.
+  }
+  console.log("  .git/hooks/pre-commit (secret-scan guard)");
+}
+
+function writeFromTemplate(templateName, relPath, destPath, vars, force, manifest) {
+  const templatePath = path.join(TEMPLATES_DIR, templateName);
+  const raw = fs.readFileSync(templatePath, "utf8");
+  const rendered = render(raw, vars);
+
   if (fs.existsSync(destPath) && !force) {
     console.log(`Skipped (exists): ${path.relative(process.cwd(), destPath)}`);
     return;
   }
-  const templatePath = path.join(TEMPLATES_DIR, templateName);
-  const raw = fs.readFileSync(templatePath, "utf8");
-  fs.writeFileSync(destPath, render(raw, vars), "utf8");
+
+  fs.writeFileSync(destPath, rendered, "utf8");
+  recordFile(manifest, relPath, rendered);
 }

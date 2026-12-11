@@ -33,7 +33,13 @@ npx agentic-harness init
 This prompts for your project name, stack, and a profile (`generic` or
 `erp-saas` for multi-tenant examples like stock/billing/tenant isolation),
 then writes `AGENTS.md` and the `docs/*.md` files above into the current
-directory. Existing files are skipped unless you pass `--force`.
+directory. Existing files are skipped unless you pass `--force`. It also
+offers to:
+
+- create a `CLAUDE.md` pointer to `AGENTS.md` (so Claude Code picks it up),
+- install a `.git/hooks/pre-commit` guard that blocks commits containing
+  likely secrets (AWS/GitHub/Slack/Stripe keys, private key blocks, `.env`
+  files staged by mistake).
 
 Non-interactive:
 
@@ -41,10 +47,25 @@ Non-interactive:
 npx agentic-harness init --yes --profile erp-saas
 ```
 
-Check what's installed and what's still a placeholder:
+Check what's installed, what's still a placeholder, and whether the
+pre-commit guard and `.gitignore` look right:
 
 ```bash
 npx agentic-harness doctor
+```
+
+Pull in template improvements later without clobbering files you've
+already edited (edited files are skipped and reported, untouched ones are
+updated):
+
+```bash
+npx agentic-harness update          # or --dry-run to preview
+```
+
+Run the secret scan manually (this is what the pre-commit hook calls):
+
+```bash
+npx agentic-harness guard
 ```
 
 ## After installing

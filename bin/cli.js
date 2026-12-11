@@ -2,6 +2,8 @@
 import { Command } from "commander";
 import { init } from "../src/init.js";
 import { doctor } from "../src/doctor.js";
+import { update } from "../src/update.js";
+import { runGuard } from "../src/guard.js";
 
 const program = new Command();
 
@@ -24,5 +26,18 @@ program
   .command("doctor")
   .description("Check whether the harness files are present and look healthy")
   .action(() => doctor());
+
+program
+  .command("update")
+  .description("Re-render harness docs from the latest templates, skipping files you've edited")
+  .option("--dry-run", "show what would change without writing anything")
+  .action((opts) => update(opts));
+
+program
+  .command("guard")
+  .description("Scan currently staged git files for likely secrets (used by the pre-commit hook)")
+  .action(() => {
+    process.exitCode = runGuard();
+  });
 
 program.parseAsync(process.argv);

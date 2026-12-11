@@ -1,0 +1,5 @@
+#!/bin/sh
+# Installed by agentic-harness. Blocks commits that contain likely secrets.
+# See docs/SECURITY_CHECKLIST.md. To bypass deliberately: git commit --no-verify
+npx --no-install agentic-harness guard
+exit $?
