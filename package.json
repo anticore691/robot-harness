@@ -15,7 +15,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/guard.test.js test/manifest.test.js test/render.test.js test/update.test.js"
   },
   "keywords": [
     "agentic-engineering",
