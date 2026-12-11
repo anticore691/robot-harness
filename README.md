@@ -1,5 +1,8 @@
 # robot-harness
 
+[![npm version](https://img.shields.io/npm/v/robot-harness.svg)](https://www.npmjs.com/package/robot-harness)
+[![CI](https://github.com/anticore691/robot-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/anticore691/robot-harness/actions/workflows/ci.yml)
+
 A small CLI that installs an **agentic/harness engineering setup** into any
 project: the scaffolding that keeps AI coding agents (Claude Code, Cursor,
 or similar) from quietly breaking things, leaking secrets, or forgetting why
