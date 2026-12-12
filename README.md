@@ -3,10 +3,10 @@
 [![npm version](https://img.shields.io/npm/v/robot-harness.svg)](https://www.npmjs.com/package/robot-harness)
 [![CI](https://github.com/anticore691/robot-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/anticore691/robot-harness/actions/workflows/ci.yml)
 
-A small CLI that installs an **agentic/harness engineering setup** into any
-project: the scaffolding that keeps AI coding agents (Claude Code, Cursor,
-or similar) from quietly breaking things, leaking secrets, or forgetting why
-a decision was made.
+A small CLI that installs an **agentic/harness engineering setup** into
+*any* project — not just ERP/SaaS — the scaffolding that keeps AI coding
+agents (Claude Code, Cursor, or similar) from quietly breaking things,
+leaking secrets, or forgetting why a decision was made.
 
 It is not an agent itself — it's the harness around one: a set of docs,
 checklists and workflow rules an agent is expected to read and follow.
@@ -33,11 +33,18 @@ avoid the recurring failure modes:
 npx robot-harness init
 ```
 
-This prompts for your project name, stack, and a profile (`generic` or
-`erp-saas` for multi-tenant examples like stock/billing/tenant isolation),
-then writes `AGENTS.md` and the `docs/*.md` files above into the current
-directory. Existing files are skipped unless you pass `--force`. It also
-offers to:
+This works for any project — a web app, API, mobile backend, library,
+internal tool, whatever. It prompts for your project name, stack, and a
+profile:
+
+- `generic` (default) — works for any project.
+- `erp-saas` — same files, plus multi-tenant examples (stock/billing/
+  tenant isolation) and an extra example script. Only use this if your
+  project actually is multi-tenant; it's not required otherwise.
+
+It then writes `AGENTS.md` and the `docs/*.md` files above into the
+current directory. Existing files are skipped unless you pass `--force`.
+It also offers to:
 
 - create a `CLAUDE.md` pointer to `AGENTS.md` (so Claude Code picks it up),
 - install a `.git/hooks/pre-commit` guard that blocks commits containing
@@ -47,8 +54,10 @@ offers to:
 Non-interactive:
 
 ```bash
-npx robot-harness init --yes --profile erp-saas
+npx robot-harness init --yes
 ```
+
+(add `--profile erp-saas` only for a multi-tenant project)
 
 Check what's installed, what's still a placeholder, and whether the
 pre-commit guard and `.gitignore` look right:
